@@ -1,16 +1,32 @@
-static void debug_putc(char c) {
-  __asm__ volatile("outb %0, $0xe9" : : "a"(c));
-}
+#include <kernel/vga.h>
 
-static void debug_puts(const char *str) {
-  while (*str)
-    debug_putc(*str++);
+static void debug_puts(const char *s) {
+  while (*s) {
+    __asm__ volatile("outb %0, $0xe9" : : "a"(*s));
+
+    s++;
+  }
 }
 
 void kernel_main(void) {
-  debug_puts("Monarch OS\n");
-  debug_puts("Version 0.0.1\n");
-  debug_puts("\n");
-  debug_puts("[ OK ] Kernel started\n");
-  debug_puts("[ OK ] Entered C environment\n");
+  vga_clear();
+
+  vga_write("----------------------------------------\n", VGA_DARK_GRAY);
+
+  vga_write("  MONARCH", VGA_LIGHT_BLUE);
+
+  vga_write("  Version 0.0.2\n", VGA_LIGHT_GRAY);
+
+  vga_write("----------------------------------------\n\n", VGA_DARK_GRAY);
+
+  vga_write("[ OK ] ", VGA_LIGHT_GREEN);
+  vga_write("Kernel loaded\n", VGA_LIGHT_GRAY);
+
+  vga_write("[ OK ] ", VGA_LIGHT_GREEN);
+  vga_write("VGA initialized\n", VGA_LIGHT_GRAY);
+
+  vga_write("[ OK ] ", VGA_LIGHT_GREEN);
+  vga_write("Debug console available\n", VGA_LIGHT_GRAY);
+
+  vga_write("\nC:\\> ", VGA_WHITE);
 }
